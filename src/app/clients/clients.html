@@ -1,0 +1,86 @@
+<!-- Top Navigation Bar -->
+<mat-toolbar color="primary" class="mat-elevation-z4">
+  <span class="logo-text">Mimio Recruit</span>
+
+  <span class="spacer"></span>
+
+  <button mat-button routerLink="/dashboard">Dashboard</button>
+  <button mat-button routerLink="/clients" class="active-nav">Clients</button>
+  <button mat-raised-button color="accent" (click)="logout()">Logout</button>
+</mat-toolbar>
+
+<div class="client-container">
+
+  <!-- LEFT SIDE: Add Client -->
+  <div class="left-panel">
+
+    <mat-card class="add-client-card mat-elevation-z4">
+      <mat-card-title>Add New Client</mat-card-title>
+
+      <form [formGroup]="clientForm" (ngSubmit)="addClient()" class="add-client-form">
+
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>Client Name</mat-label>
+          <input matInput formControlName="name" placeholder="Enter client name">
+        </mat-form-field>
+
+        <button mat-raised-button color="primary" class="full-width">Add Client</button>
+      </form>
+    </mat-card>
+
+    <!-- Client List -->
+    <mat-card class="client-list-card mat-elevation-z2">
+      <mat-card-title>Clients</mat-card-title>
+
+      <div *ngIf="clientsLoadError" class="empty-msg">{{ clientsLoadError }}</div>
+
+      <mat-nav-list *ngIf="!clientsLoadError && clients.length > 0; else noClients">
+        <mat-list-item
+          *ngFor="let c of clients"
+          (click)="openClient(c)"
+          class="client-item">
+
+          <mat-icon matListIcon>business</mat-icon>
+          <h4 matLine>{{ c.name }}</h4>
+
+        </mat-list-item>
+      </mat-nav-list>
+      <ng-template #noClients>
+        <div class="empty-msg">No clients found. Add one to get started.</div>
+      </ng-template>
+
+    </mat-card>
+
+  </div>
+
+  <!-- RIGHT SIDE: Assigned Candidates -->
+  <div class="right-panel">
+    <mat-card *ngIf="selectedClient">
+      <mat-card-title>Assigned Candidates - {{ selectedClient.name }}</mat-card-title>
+      <mat-divider></mat-divider>
+
+      <mat-list *ngIf="assignedCandidates.length > 0; else noCandidates">
+
+        <mat-list-item *ngFor="let x of assignedCandidates">
+          <mat-icon matListItemIcon>person</mat-icon>
+
+          <div matListItemTitle>{{ x.name }}</div>
+          <div matListItemLine>{{ x.email }}</div>
+          <div matListItemLine>{{ x.phone }}</div>
+        </mat-list-item>
+
+      </mat-list>
+
+      <!-- No candidates message -->
+      <ng-template #noCandidates>
+        <p style="padding: 15px; opacity: 0.7;">No candidates assigned.</p>
+      </ng-template>
+    </mat-card>
+  </div>
+
+</div>
+
+<!-- Footer -->
+<mat-toolbar color="primary" class="footer">
+  <span>&copy; 2026 Mimio Recruit. All rights reserved.</span>
+</mat-toolbar>

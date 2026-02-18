@@ -1,0 +1,298 @@
+<!-- Angular Material Theme Applied -->
+
+<!-- NAV BAR -->
+<mat-toolbar color="primary">
+  <span>Mimio Recruit</span>
+  <span class="spacer"></span>
+
+  <button mat-button routerLink="/dashboard">Dashboard</button>
+  <button mat-button routerLink="/clients">Clients</button>
+  <button mat-raised-button color="accent" (click)="logout()">Logout</button>
+</mat-toolbar>
+
+<!-- HERO + ANALYTICS -->
+<section class="dashboard-hero">
+  <div class="hero-left">
+    <div class="hero-kicker">Recruitment Command Center</div>
+    <h1>Dashboard Overview</h1>
+    <p>Track new candidates, pipeline progress, and interview activity at a glance.</p>
+    <div class="hero-badges">
+      <span class="pill success">Today: {{ stats.newToday }} new</span>
+      <span class="pill info">Yesterday: {{ stats.newYesterday }} new</span>
+      <span class="pill warn">Interviews: {{ stats.interviews }}</span>
+    </div>
+  </div>
+  <div class="hero-right">
+    <div class="stat-grid">
+      <div class="stat-card">
+        <div class="stat-label">Total Candidates</div>
+        <div class="stat-value">{{ stats.total }}</div>
+      </div>
+      <div class="stat-card accent">
+        <div class="stat-label">Bookmarked</div>
+        <div class="stat-value">{{ stats.bookmarked }}</div>
+      </div>
+      <div class="stat-card teal">
+        <div class="stat-label">Selected</div>
+        <div class="stat-value">{{ stats.selected }}</div>
+      </div>
+      <div class="stat-card purple">
+        <div class="stat-label">Interviews</div>
+        <div class="stat-value">{{ stats.interviews }}</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="dashboard-container">
+
+  <!-- LEFT FILTERS -->
+  <div class="sidebar">
+    <h4>Filters</h4>
+
+    <button mat-raised-button class="filter-btn"
+      [color]="activeFilter === 'all' ? 'primary' : ''"
+      (click)="applyFilter('all')">All</button>
+
+    <button mat-raised-button class="filter-btn"
+      [color]="activeFilter === 'bookmarked' ? 'accent' : ''"
+      (click)="applyFilter('bookmarked')">Bookmarked</button>
+
+    <button mat-raised-button class="filter-btn"
+      [color]="activeFilter === 'selected' ? 'primary' : ''"
+      (click)="applyFilter('selected')">Selected</button>
+
+    <button mat-raised-button class="filter-btn"
+      [color]="activeFilter === 'interviews' ? 'primary' : ''"
+      (click)="applyFilter('interviews')">Interviews</button>
+
+    <button mat-raised-button class="filter-btn"
+      color="warn"
+      (click)="applyFilter('rejected')">Rejected</button>
+
+    <mat-divider></mat-divider>
+
+    <!-- Experience Filter -->
+    <mat-form-field appearance="outline" class="filter-field">
+      <mat-label>Experience</mat-label>
+      <mat-select [(ngModel)]="selectedExperience" (selectionChange)="applyAllFilters()">
+        <mat-option *ngFor="let exp of experienceFilterOptions" [value]="exp">
+          {{ exp }}
+        </mat-option>
+      </mat-select>
+    </mat-form-field>
+
+    <!-- Sort -->
+    <mat-form-field appearance="outline" class="filter-field">
+      <mat-label>Sort by Date</mat-label>
+      <mat-select [(ngModel)]="selectedSort" (selectionChange)="applyAllFilters()">
+        <mat-option value="recent">Recent First</mat-option>
+        <mat-option value="oldest">Oldest First</mat-option>
+      </mat-select>
+    </mat-form-field>
+
+    <!-- Skills Filter -->
+    <mat-form-field appearance="outline" class="filter-field">
+      <mat-label>Skills</mat-label>
+      <mat-select [(ngModel)]="selectedSkills" multiple (selectionChange)="applyAllFilters()">
+        <mat-option *ngFor="let s of skillFilterOptions" [value]="s">{{ s }}</mat-option>
+      </mat-select>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" class="filter-field">
+      <mat-label>Other Skills</mat-label>
+      <mat-select [(ngModel)]="showOtherSkills" (selectionChange)="applyAllFilters()">
+        <mat-option [value]="false">All</mat-option>
+        <mat-option [value]="true">Only Others</mat-option>
+      </mat-select>
+    </mat-form-field>
+  </div>
+
+  <!-- CANDIDATE CARDS -->
+  <div class="cards-area">
+
+    <mat-card *ngFor="let c of filteredCandidates" class="candidate-card">
+
+      <mat-icon *ngIf="c.interview" class="interview-indicator">event</mat-icon>
+
+      <mat-card-header>
+        <mat-card-title>{{ c.name }}</mat-card-title>
+
+        <button mat-icon-button (click)="toggleBookmark(c)">
+          <mat-icon>{{ c.is_bookmarked ? 'star' : 'star_border' }}</mat-icon>
+        </button>
+      </mat-card-header>
+
+      <mat-card-content>
+        <div class="candidate-meta">
+          <span class="chip">Added {{ getCreatedLabel(c) }}</span>
+          <span class="chip soft" *ngIf="c.interview">Interview Scheduled</span>
+        </div>
+        <div class="candidate-skills" *ngIf="c.skills?.length">
+          <span class="skill-pill" *ngFor="let s of c.skills">{{ s }}</span>
+        </div>
+        <p><mat-icon>location_on</mat-icon> {{ c.current_location }}</p>
+        <p>
+          <mat-icon>email</mat-icon>
+          <a class="phone-link" [href]="'mailto:' + c.email">{{ c.email }}</a>
+        </p>
+        <p>
+          <mat-icon>phone</mat-icon>
+          <a class="phone-link" [href]="'tel:' + c.phone">{{ c.phone }}</a>
+        </p>
+        <p><mat-icon>work</mat-icon> Experience: {{ c.experience }}</p>
+
+        <div *ngIf="c.interview" class="interview-info">
+          <mat-icon>event</mat-icon>
+          <strong>Interview:</strong><br>
+          {{ c.interview.scheduled_at | date:'MMM d, y, h:mm a' }}<br>
+          <a mat-button [href]="c.interview.meet_link" target="_blank">Join Meeting</a>
+        </div>
+      </mat-card-content>
+
+      <mat-card-actions>
+        <button mat-button (click)="viewCandidate(c)">View</button>
+        <button mat-raised-button color="primary" (click)="updateStatus(c,1)">Select</button>
+        <button mat-raised-button color="warn" (click)="updateStatus(c,0)">Reject</button>
+        <button mat-raised-button color="accent" (click)="openScheduleModal(c)">Schedule</button>
+      </mat-card-actions>
+
+      <mat-card-actions *ngIf="!c.assigned_client_id">
+        <mat-form-field appearance="outline" class="assign-field">
+          <mat-label>Assign Client</mat-label>
+          <mat-select [(ngModel)]="selectedClient[c.id]">
+            <mat-option *ngFor="let client of clients" [value]="client.id">
+              {{ client.name }}
+            </mat-option>
+          </mat-select>
+        </mat-form-field>
+
+        <button mat-raised-button color="primary" (click)="assignCandidate(c)">Assign</button>
+      </mat-card-actions>
+
+      <mat-card-footer *ngIf="c.assigned_client_id">
+        <span class="assigned-text">Assigned</span>
+      </mat-card-footer>
+
+    </mat-card>
+
+  </div>
+
+</div>
+
+<!-- VIEW CANDIDATE MODAL -->
+<div *ngIf="selectedCandidate" class="candidate-dialog-overlay" (click)="closeViewModal()">
+  <div class="candidate-dialog" (click)="$event.stopPropagation()">
+
+    <div class="dialog-header">
+      <h2>Candidate Details</h2>
+      <button mat-icon-button (click)="closeViewModal()"><mat-icon>close</mat-icon></button>
+    </div>
+
+    <div class="dialog-content">
+      <table class="details-table">
+        <tr>
+          <th><mat-icon>person</mat-icon> Name</th>
+          <td>{{ selectedCandidate.name }}</td>
+        </tr>
+        <tr>
+          <th><mat-icon>location_on</mat-icon> Location</th>
+          <td>{{ selectedCandidate.current_location }}</td>
+        </tr>
+        <tr>
+          <th><mat-icon>email</mat-icon> Email</th>
+          <td>{{ selectedCandidate.email }}</td>
+        </tr>
+        <tr>
+          <th><mat-icon>phone</mat-icon> Phone</th>
+          <td>{{ selectedCandidate.phone }}</td>
+        </tr>
+        <tr>
+          <th><mat-icon>work</mat-icon> Experience</th>
+          <td>{{ selectedCandidate.experience }}</td>
+        </tr>
+        <tr>
+          <th><mat-icon>currency_rupee</mat-icon> Last CTC</th>
+          <td>{{ selectedCandidate.last_ctc || 'N/A' }}</td>
+        </tr>
+        <tr>
+          <th><mat-icon>trending_up</mat-icon> Expected CTC</th>
+          <td>{{ selectedCandidate.expected_ctc || 'N/A' }}</td>
+        </tr>
+        <tr>
+          <th><mat-icon>schedule</mat-icon> Notice Period</th>
+          <td>{{ selectedCandidate.notice_period || 'N/A' }}</td>
+        </tr>
+        <tr>
+          <th><mat-icon>event</mat-icon> Notice End</th>
+          <td>{{ selectedCandidate.notice_end_date || 'N/A' }}</td>
+        </tr>
+      </table>
+
+      <div class="resume-section" *ngIf="selectedCandidate.resume_url">
+        <a mat-raised-button color="primary" [href]="selectedCandidate.resume_url" target="_blank" rel="noopener noreferrer">
+          View Resume
+        </a>
+        <button mat-raised-button color="accent" type="button" (click)="downloadResume(selectedCandidate)">
+          Download Resume
+        </button>
+      </div>
+    </div>
+
+    <div class="dialog-actions">
+      <button mat-button (click)="closeViewModal()">Close</button>
+    </div>
+
+  </div>
+</div>
+
+<!-- SCHEDULE INTERVIEW MODAL -->
+<div *ngIf="scheduleModalOpen" class="candidate-dialog-overlay" (click)="closeScheduleModal()">
+  <div class="candidate-dialog" (click)="$event.stopPropagation()">
+
+    <div class="dialog-header">
+      <h2>Schedule Interview</h2>
+      <button mat-icon-button (click)="closeScheduleModal()"><mat-icon>close</mat-icon></button>
+    </div>
+
+    <div class="dialog-content">
+
+      <mat-form-field appearance="outline" class="form-field">
+        <mat-label>Interviewer Name</mat-label>
+        <input matInput [(ngModel)]="interviewerName">
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" class="form-field">
+        <mat-label>Interviewer Email</mat-label>
+        <input matInput type="email" [(ngModel)]="interviewerEmail">
+      </mat-form-field>
+
+      <!-- DATE PICKER -->
+      <mat-form-field appearance="outline" class="form-field">
+        <mat-label>Select Date</mat-label>
+        <input matInput [matDatepicker]="picker" [(ngModel)]="interviewDate">
+        <mat-datepicker-toggle matSuffix [for]="picker"></mat-datepicker-toggle>
+        <mat-datepicker #picker></mat-datepicker>
+      </mat-form-field>
+
+      <!-- TIME PICKER -->
+      <mat-form-field appearance="outline" class="form-field">
+        <mat-label>Select Time</mat-label>
+        <input #timeInput matInput type="time" [(ngModel)]="interviewTime">
+        <mat-icon matSuffix (click)="openTimePicker(timeInput)" style="cursor:pointer">schedule</mat-icon>
+      </mat-form-field>
+
+
+    </div>
+
+    <div class="dialog-actions">
+      <button mat-button (click)="closeScheduleModal()">Cancel</button>
+      <button mat-raised-button color="primary" (click)="scheduleInterview()">Schedule</button>
+    </div>
+
+  </div>
+</div>
+
+<mat-toolbar color="primary" class="footer">
+  <span>&copy; 2026 Mimio Recruit. All rights reserved.</span>
+</mat-toolbar>

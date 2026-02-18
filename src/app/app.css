@@ -1,0 +1,178 @@
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600&display=swap');
+
+:root {
+  --ink: #0f1e2b;
+  --muted: #5b6b76;
+  --bg: #f4f7fb;
+  --surface: #ffffff;
+  --surface-2: #f8fafc;
+  --border: #e4eaf1;
+  --accent: #2563eb;
+  --accent-2: #0ea5a4;
+  --accent-3: #f59e0b;
+  --shadow-sm: 0 6px 14px rgba(15, 30, 43, 0.06);
+  --shadow-md: 0 14px 30px rgba(15, 30, 43, 0.08);
+  --radius-lg: 14px;
+  --radius-xl: 18px;
+  --color-primary: var(--accent);
+  --color-primary-hover: #1d4ed8;
+  --color-secondary: #94a3b8;
+  --color-secondary-light: #e2e8f0;
+  --color-success: #10b981;
+  --color-error: #ef4444;
+  --color-background: var(--surface);
+  --color-background-muted: #f1f5f9;
+  --color-background-subtle: #f8fafc;
+  --color-text-primary: var(--ink);
+  --color-text-secondary: var(--muted);
+  --color-text-muted: #94a3b8;
+  --color-border: var(--border);
+  --color-border-focus: var(--accent-2);
+  --color-border-error: #ef4444;
+  --font-sans: "DM Sans", sans-serif;
+  --font-size-xs: 12px;
+  --font-size-sm: 13px;
+  --font-size-base: 14px;
+  --font-size-xl: 20px;
+  --font-size-2xl: 24px;
+  --font-size-3xl: 30px;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+  --font-weight-bold: 700;
+  --line-height-tight: 1.2;
+  --line-height-normal: 1.5;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --radius-md: 10px;
+  --radius-sm: 8px;
+  --shadow-xl: var(--shadow-md);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: "DM Sans", sans-serif;
+  color: var(--ink);
+  background: radial-gradient(1200px 600px at 0% 0%, #eef6ff 0%, transparent 55%),
+              radial-gradient(1200px 600px at 100% 0%, #f6f2ff 0%, transparent 55%),
+              var(--bg);
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.mat-toolbar {
+  background: linear-gradient(90deg, #0f172a 0%, #111827 55%, #0f172a 100%);
+  color: #f8fafc;
+  box-shadow: var(--shadow-sm);
+}
+
+.mat-toolbar .mat-button,
+.mat-toolbar .mat-raised-button {
+  border-radius: 999px;
+  font-weight: 600;
+}
+
+.mat-raised-button.mat-primary {
+  background: linear-gradient(120deg, #2563eb, #1d4ed8);
+}
+
+.mat-raised-button.mat-accent {
+  background: linear-gradient(120deg, #0ea5a4, #0d9488);
+}
+
+.mat-card {
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
+  border: 1px solid var(--border);
+  color: var(--ink);
+}
+
+.mat-card-title,
+.mat-card-subtitle,
+.mat-card-content,
+.mat-card-header,
+.mat-card-actions {
+  color: var(--ink);
+}
+
+.mat-form-field-appearance-outline .mat-form-field-outline {
+  color: #cfd8e3;
+}
+
+.mat-form-field-appearance-outline.mat-focused .mat-form-field-outline-thick {
+  color: var(--accent-2);
+}
+
+.mat-form-field-label,
+.mat-input-element,
+.mat-select-value,
+.mat-option-text,
+.mat-select-arrow {
+  color: #0f1e2b !important;
+}
+
+.mat-input-element::placeholder {
+  color: #94a3b8 !important;
+}
+
+.mat-form-field-appearance-outline .mat-form-field-outline,
+.mat-form-field-appearance-outline .mat-form-field-outline-start,
+.mat-form-field-appearance-outline .mat-form-field-outline-gap,
+.mat-form-field-appearance-outline .mat-form-field-outline-end {
+  border-color: #cbd5e1 !important;
+}
+
+.mat-select-panel {
+  border-radius: 12px;
+}
+
+.mat-list-item,
+.mat-list-item .mat-line,
+.mat-list-item .mat-line span,
+.mat-list-item .mat-line div {
+  color: var(--ink);
+}
+
+.mat-option {
+  color: #0f1e2b;
+  background: #ffffff;
+}
+
+.mat-option.mat-selected,
+.mat-option.mat-active {
+  background: #f1f5f9;
+}
+
+.mat-dialog-container,
+.mat-datepicker-content,
+.mat-datepicker-content .mat-calendar {
+  background: #ffffff;
+  color: #0f1e2b;
+}
+
+.mat-calendar-body-cell-content,
+.mat-calendar-body-label,
+.mat-calendar-table-header,
+.mat-calendar-arrow {
+  color: #0f1e2b;
+}
+
+.footer {
+  margin-top: 32px;
+  justify-content: center;
+  background: transparent;
+  color: var(--muted);
+}
